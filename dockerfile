@@ -1,13 +1,17 @@
 # ---------- Dependencies ----------
-FROM node:22-bookworm-slim AS deps
+FROM node:24-bookworm-slim AS deps
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+# bedrock-protocol (Realm bot) needs Node >= 24 and compiles native code (raknet-native) when no
+# prebuilt binary matches, so this stage needs a C++ toolchain. git: one dependency is a git URL.
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates git python3 make g++ cmake \
+    && rm -rf /var/lib/apt/lists/* \
+    && git config --global url."https://github.com/".insteadOf "ssh://git@github.com/"
 COPY package*.json ./
 RUN npm ci
 
 # ---------- Builder ----------
-FROM node:22-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
@@ -16,7 +20,7 @@ COPY . .
 RUN npm run build
 
 # ---------- Runtime ----------
-FROM node:22-bookworm-slim
+FROM node:24-bookworm-slim
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*

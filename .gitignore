@@ -48,3 +48,6 @@ docker/redis/data/dump.rdb
 
 # Local uploaded media (persistent runtime data)
 data/media/
+
+# Realm bot Microsoft sign-in tokens (secrets)
+data/realm-auth/

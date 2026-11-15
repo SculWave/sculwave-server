@@ -23,8 +23,11 @@ services:
       LIVEKIT_URL: ws://livekit:7880
       LIVEKIT_PUB_URL: ${LIVEKIT_PUB_URL:-ws://localhost:7880}
       MEDIA_STORAGE_DIR: /app/data/media
+      REALM_AUTH_DIR: /app/data/realm-auth
     volumes:
       - ./data/media:/app/data/media
+      # Microsoft sign-in tokens of Realm bot accounts. Treat as secrets.
+      - ./data/realm-auth:/app/data/realm-auth
     ports:
       # 127.0.0.1 = this machine only. Keep local-only unless HTTPS and network access are configured.
       - "${APP_BIND:-127.0.0.1}:${APP_PORT:-3000}:3000"

@@ -31,6 +31,8 @@ import { handleSelfHostedGuard } from './routes/selfHostedGuard'
 import { handleLocalAuth } from './routes/auth/localAuth'
 import { handleSelfHostedAccess } from './routes/auth/selfHostedAccess'
 import { handleMediaFile } from './routes/mediaFiles'
+import { startAll as startRealmBots } from './services/realmBridge/manager'
+import { warnIfE2eeMisconfigured } from './services/e2ee'
 
 const dev = process.env.NODE_ENV !== 'production'
 const app = next({ dev })
@@ -109,5 +111,7 @@ app.prepare().then(async () => {
     info('Server', 'Server version: 2')
     info('Server', '🚀 Unified Next.js Proximity Voice Engine running on port %d', PORT)
     initializeServer()
+    warnIfE2eeMisconfigured(msg => log('E2EE', msg))
+    void startRealmBots()
   })
 })

@@ -54,7 +54,8 @@ export const ModelName = {
   User: 'User',
   Network: 'Network',
   Session: 'Session',
-  Backend: 'Backend'
+  Backend: 'Backend',
+  RealmLink: 'RealmLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -138,6 +139,20 @@ export const BackendScalarFieldEnum = {
 } as const
 
 export type BackendScalarFieldEnum = (typeof BackendScalarFieldEnum)[keyof typeof BackendScalarFieldEnum]
+
+
+export const RealmLinkScalarFieldEnum = {
+  id: 'id',
+  networkId: 'networkId',
+  realmId: 'realmId',
+  realmName: 'realmName',
+  accountGamertag: 'accountGamertag',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RealmLinkScalarFieldEnum = (typeof RealmLinkScalarFieldEnum)[keyof typeof RealmLinkScalarFieldEnum]
 
 
 export const SortOrder = {

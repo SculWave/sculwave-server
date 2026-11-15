@@ -2,6 +2,7 @@ import { LIVEKIT_PUB_URL, LIVEKIT_URL } from '../config/env'
 
 import { getRoomByCode } from '../managers/roomManger'
 import { generateLiveKitToken } from '../services/tokenService'
+import { getRoomE2eeKey } from '../services/e2ee'
 import { refreshParticipantCache } from '../services/livekit/participants'
 
 import type {
@@ -116,7 +117,11 @@ export async function handleJoinVoiceRoom(
       await playerSessionStore.set(gamertag.toLowerCase(), session)
     }
 
-    socket.emit('voice-token-ready', { token, url: LIVEKIT_PUB_URL })
+    socket.emit('voice-token-ready', {
+      token,
+      url: LIVEKIT_PUB_URL,
+      e2eeKey: getRoomE2eeKey(normalizedRoom),
+    })
 
     setTimeout(async () => {
       await refreshParticipantCache(normalizedRoom)

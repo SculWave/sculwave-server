@@ -387,7 +387,8 @@ export const ModelName = {
   User: 'User',
   Network: 'Network',
   Session: 'Session',
-  Backend: 'Backend'
+  Backend: 'Backend',
+  RealmLink: 'RealmLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -403,7 +404,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "network" | "session" | "backend"
+    modelProps: "user" | "network" | "session" | "backend" | "realmLink"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -703,6 +704,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RealmLink: {
+      payload: Prisma.$RealmLinkPayload<ExtArgs>
+      fields: Prisma.RealmLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RealmLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RealmLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.RealmLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RealmLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        findMany: {
+          args: Prisma.RealmLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>[]
+        }
+        create: {
+          args: Prisma.RealmLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        createMany: {
+          args: Prisma.RealmLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RealmLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.RealmLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        update: {
+          args: Prisma.RealmLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.RealmLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RealmLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RealmLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.RealmLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RealmLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.RealmLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRealmLink>
+        }
+        groupBy: {
+          args: Prisma.RealmLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RealmLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RealmLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RealmLinkCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -807,6 +882,20 @@ export const BackendScalarFieldEnum = {
 } as const
 
 export type BackendScalarFieldEnum = (typeof BackendScalarFieldEnum)[keyof typeof BackendScalarFieldEnum]
+
+
+export const RealmLinkScalarFieldEnum = {
+  id: 'id',
+  networkId: 'networkId',
+  realmId: 'realmId',
+  realmName: 'realmName',
+  accountGamertag: 'accountGamertag',
+  enabled: 'enabled',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RealmLinkScalarFieldEnum = (typeof RealmLinkScalarFieldEnum)[keyof typeof RealmLinkScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1029,6 +1118,7 @@ export type GlobalOmitConfig = {
   network?: Prisma.NetworkOmit
   session?: Prisma.SessionOmit
   backend?: Prisma.BackendOmit
+  realmLink?: Prisma.RealmLinkOmit
 }
 
 /* Types for Logging */

@@ -25,6 +25,7 @@ import { handleNetworkSettings } from './dashboard/networkSettings'
 import { handleDiscoveryNetworks } from './networks/networks'
 import { handleResolveNetwork } from './networks/resolve'
 import { handleNetworkMedia } from './dashboard/networkMedia'
+import { handleRealm } from './dashboard/realm'
 import { TELEMETRY_ENABLED } from '../config/mode'
 
 export async function handleApiRoutes(
@@ -84,6 +85,8 @@ export async function handleApiRoutes(
   if (await handleNetworkMedia(req, res, pathname)) {
     return true
   }
+
+  if (await handleRealm(req, res, pathname)) return true
 
 
 

@@ -12,6 +12,8 @@ export interface VoiceTokenReadyEvent {
   token: string
 
   url: string
+
+  e2eeKey?: string
 }
 
 export interface VoiceRoomSwitchEvent {
@@ -26,6 +28,8 @@ export interface VoiceRoomSwitchEvent {
   token: string
 
   url: string
+
+  e2eeKey?: string
 }
 
 export interface PositionsUpdatedEvent {

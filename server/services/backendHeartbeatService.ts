@@ -24,6 +24,7 @@ import {
 import { updateRoomPlayers } from '../managers/roomManger'
 import { kickLiveKitParticipant, refreshParticipantCache } from './livekit/participants'
 import { generateLiveKitToken } from './tokenService'
+import { getRoomE2eeKey } from './e2ee'
 import { prisma } from '../database/prisma'
 import { playerBackendStore } from './playerBackend/PlayerbackendStore'
 import { pendingLogoutStore } from './pendingLogoutRedis/pendingLogoutStore'
@@ -110,6 +111,7 @@ export async function processBackendHeartbeat(
           roomCode: room.roomCode,
           token: token,
           url: LIVEKIT_PUB_URL,
+          e2eeKey: getRoomE2eeKey(room.roomCode),
         })
 
 
@@ -208,20 +210,27 @@ export async function processBackendHeartbeat(
 
 
 
+    // Everyone the app needs positions for: anyone this player can hear (this includes
+    // party members at any distance or dimension), plus anyone close by.
+    const hearableSet = new Set(hearablePlayers.map((g: string) => g.toLowerCase()))
     const nearestPlayers = mergedPlayers.filter((other) => {
+      const otherId = other.gamertag.toLowerCase()
+      if (otherId === player.gamertag.toLowerCase()) return true
+      if (hearableSet.has(otherId)) return true
+
       if (
         player.x === undefined ||
-        player.y === undefined ||
+        player.z === undefined ||
         other.x === undefined ||
-        other.y === undefined
+        other.z === undefined
       ) {
         return false
       }
 
       const dx = other.x - player.x
-      const dy = other.y - player.y
+      const dz = other.z - player.z
 
-      return dx * dx + dy * dy <= 100 * 100
+      return dx * dx + dz * dz <= 100 * 100
     })
 
     await playerEventStore.publish({
@@ -314,6 +323,7 @@ export async function processBackendHeartbeat(
         roomCode: code,
         token,
         url: LIVEKIT_PUB_URL,
+        e2eeKey: getRoomE2eeKey(code),
       })
 
       session.hasVoiceToken = true

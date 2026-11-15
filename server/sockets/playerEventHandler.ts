@@ -40,6 +40,7 @@ export function registerPlayerEventHandler(
         socket.emit('voice-token-ready', {
           token: event.token,
           url: event.url,
+          e2eeKey: event.e2eeKey,
         })
         break
 
@@ -52,6 +53,7 @@ export function registerPlayerEventHandler(
           roomCode: event.roomCode,
           token: event.token,
           url: event.url,
+          e2eeKey: event.e2eeKey,
         })
         break
 

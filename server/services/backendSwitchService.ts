@@ -1,5 +1,6 @@
 import { LIVEKIT_URL } from '../config/env'
 import { generateLiveKitToken } from './tokenService'
+import { getRoomE2eeKey } from './e2ee'
 
 import type {
   ClientToServerEvents,
@@ -28,5 +29,6 @@ export async function switchPlayerRoom(
     roomCode,
     token,
     url: LIVEKIT_URL,
+    e2eeKey: getRoomE2eeKey(roomCode),
   })
 }

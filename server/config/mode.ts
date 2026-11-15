@@ -30,3 +30,10 @@ export const TELEMETRY_ENABLED = flag(process.env.TELEMETRY_ENABLED, !SELF_HOSTE
 export const PUBLIC_URL = (
   process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`
 ).replace(/\/+$/, '')
+
+/**
+ * Realm bridge: bot accounts that relay Minecraft Realms (which have no network access)
+ * to this server. On for self-hosted installs; elsewhere set REALM_BRIDGE_ENABLED=true.
+ * Runs in this process, so use it on a single node.
+ */
+export const REALM_BRIDGE_ENABLED = flag(process.env.REALM_BRIDGE_ENABLED, SELF_HOSTED)

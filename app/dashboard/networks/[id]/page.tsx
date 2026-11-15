@@ -122,6 +122,21 @@ export default async function NetworkPage({ params }: Props) {
               account.
             </p>
           </Link>
+
+          <Link
+            href={`/dashboard/networks/${network.id}/realm`}
+            className="group border border-border bg-secondary/40 p-7 transition-colors hover:border-primary hover:bg-secondary/60"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-foreground">Realm Setup</h3>
+              <span className="text-primary transition-transform group-hover:translate-x-1">→</span>
+            </div>
+
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">
+              Link a Minecraft Realm: sign in the bridge bot account, pick your Realm and get the
+              addon commands.
+            </p>
+          </Link>
         </div>
       </section>
     </div>

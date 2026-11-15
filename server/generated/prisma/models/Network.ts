@@ -296,6 +296,7 @@ export type NetworkWhereInput = {
   ownerId?: Prisma.StringFilter<"Network"> | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   backends?: Prisma.BackendListRelationFilter
+  realmLink?: Prisma.XOR<Prisma.RealmLinkNullableScalarRelationFilter, Prisma.RealmLinkWhereInput> | null
 }
 
 export type NetworkOrderByWithRelationInput = {
@@ -320,6 +321,7 @@ export type NetworkOrderByWithRelationInput = {
   ownerId?: Prisma.SortOrder
   owner?: Prisma.UserOrderByWithRelationInput
   backends?: Prisma.BackendOrderByRelationAggregateInput
+  realmLink?: Prisma.RealmLinkOrderByWithRelationInput
 }
 
 export type NetworkWhereUniqueInput = Prisma.AtLeast<{
@@ -347,6 +349,7 @@ export type NetworkWhereUniqueInput = Prisma.AtLeast<{
   ownerId?: Prisma.StringFilter<"Network"> | string
   owner?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   backends?: Prisma.BackendListRelationFilter
+  realmLink?: Prisma.XOR<Prisma.RealmLinkNullableScalarRelationFilter, Prisma.RealmLinkWhereInput> | null
 }, "id" | "nameNormalized" | "instanceId" | "activationKey">
 
 export type NetworkOrderByWithAggregationInput = {
@@ -420,6 +423,7 @@ export type NetworkCreateInput = {
   active?: boolean
   owner: Prisma.UserCreateNestedOneWithoutNetworksInput
   backends?: Prisma.BackendCreateNestedManyWithoutNetworkInput
+  realmLink?: Prisma.RealmLinkCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkUncheckedCreateInput = {
@@ -443,6 +447,7 @@ export type NetworkUncheckedCreateInput = {
   active?: boolean
   ownerId: string
   backends?: Prisma.BackendUncheckedCreateNestedManyWithoutNetworkInput
+  realmLink?: Prisma.RealmLinkUncheckedCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkUpdateInput = {
@@ -466,6 +471,7 @@ export type NetworkUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutNetworksNestedInput
   backends?: Prisma.BackendUpdateManyWithoutNetworkNestedInput
+  realmLink?: Prisma.RealmLinkUpdateOneWithoutNetworkNestedInput
 }
 
 export type NetworkUncheckedUpdateInput = {
@@ -489,6 +495,7 @@ export type NetworkUncheckedUpdateInput = {
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
   backends?: Prisma.BackendUncheckedUpdateManyWithoutNetworkNestedInput
+  realmLink?: Prisma.RealmLinkUncheckedUpdateOneWithoutNetworkNestedInput
 }
 
 export type NetworkCreateManyInput = {
@@ -705,6 +712,20 @@ export type NetworkUpdateOneRequiredWithoutBackendsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.NetworkUpdateToOneWithWhereWithoutBackendsInput, Prisma.NetworkUpdateWithoutBackendsInput>, Prisma.NetworkUncheckedUpdateWithoutBackendsInput>
 }
 
+export type NetworkCreateNestedOneWithoutRealmLinkInput = {
+  create?: Prisma.XOR<Prisma.NetworkCreateWithoutRealmLinkInput, Prisma.NetworkUncheckedCreateWithoutRealmLinkInput>
+  connectOrCreate?: Prisma.NetworkCreateOrConnectWithoutRealmLinkInput
+  connect?: Prisma.NetworkWhereUniqueInput
+}
+
+export type NetworkUpdateOneRequiredWithoutRealmLinkNestedInput = {
+  create?: Prisma.XOR<Prisma.NetworkCreateWithoutRealmLinkInput, Prisma.NetworkUncheckedCreateWithoutRealmLinkInput>
+  connectOrCreate?: Prisma.NetworkCreateOrConnectWithoutRealmLinkInput
+  upsert?: Prisma.NetworkUpsertWithoutRealmLinkInput
+  connect?: Prisma.NetworkWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.NetworkUpdateToOneWithWhereWithoutRealmLinkInput, Prisma.NetworkUpdateWithoutRealmLinkInput>, Prisma.NetworkUncheckedUpdateWithoutRealmLinkInput>
+}
+
 export type NetworkCreateWithoutOwnerInput = {
   id?: string
   createdAt?: Date | string
@@ -725,6 +746,7 @@ export type NetworkCreateWithoutOwnerInput = {
   activationKey: string
   active?: boolean
   backends?: Prisma.BackendCreateNestedManyWithoutNetworkInput
+  realmLink?: Prisma.RealmLinkCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkUncheckedCreateWithoutOwnerInput = {
@@ -747,6 +769,7 @@ export type NetworkUncheckedCreateWithoutOwnerInput = {
   activationKey: string
   active?: boolean
   backends?: Prisma.BackendUncheckedCreateNestedManyWithoutNetworkInput
+  realmLink?: Prisma.RealmLinkUncheckedCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkCreateOrConnectWithoutOwnerInput = {
@@ -820,6 +843,7 @@ export type NetworkCreateWithoutBackendsInput = {
   activationKey: string
   active?: boolean
   owner: Prisma.UserCreateNestedOneWithoutNetworksInput
+  realmLink?: Prisma.RealmLinkCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkUncheckedCreateWithoutBackendsInput = {
@@ -842,6 +866,7 @@ export type NetworkUncheckedCreateWithoutBackendsInput = {
   activationKey: string
   active?: boolean
   ownerId: string
+  realmLink?: Prisma.RealmLinkUncheckedCreateNestedOneWithoutNetworkInput
 }
 
 export type NetworkCreateOrConnectWithoutBackendsInput = {
@@ -880,6 +905,7 @@ export type NetworkUpdateWithoutBackendsInput = {
   activationKey?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   owner?: Prisma.UserUpdateOneRequiredWithoutNetworksNestedInput
+  realmLink?: Prisma.RealmLinkUpdateOneWithoutNetworkNestedInput
 }
 
 export type NetworkUncheckedUpdateWithoutBackendsInput = {
@@ -902,6 +928,115 @@ export type NetworkUncheckedUpdateWithoutBackendsInput = {
   activationKey?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  realmLink?: Prisma.RealmLinkUncheckedUpdateOneWithoutNetworkNestedInput
+}
+
+export type NetworkCreateWithoutRealmLinkInput = {
+  id?: string
+  createdAt?: Date | string
+  name: string
+  nameNormalized: string
+  description?: string | null
+  imageUrl?: string | null
+  logoUrl?: string | null
+  publicListed?: boolean
+  platformSupport?: $Enums.NetworkPlatformSupport
+  javaAddress?: string | null
+  bedrockAddress?: string | null
+  gameVersion?: string | null
+  region?: string | null
+  websiteUrl?: string | null
+  discordUrl?: string | null
+  instanceId: string
+  activationKey: string
+  active?: boolean
+  owner: Prisma.UserCreateNestedOneWithoutNetworksInput
+  backends?: Prisma.BackendCreateNestedManyWithoutNetworkInput
+}
+
+export type NetworkUncheckedCreateWithoutRealmLinkInput = {
+  id?: string
+  createdAt?: Date | string
+  name: string
+  nameNormalized: string
+  description?: string | null
+  imageUrl?: string | null
+  logoUrl?: string | null
+  publicListed?: boolean
+  platformSupport?: $Enums.NetworkPlatformSupport
+  javaAddress?: string | null
+  bedrockAddress?: string | null
+  gameVersion?: string | null
+  region?: string | null
+  websiteUrl?: string | null
+  discordUrl?: string | null
+  instanceId: string
+  activationKey: string
+  active?: boolean
+  ownerId: string
+  backends?: Prisma.BackendUncheckedCreateNestedManyWithoutNetworkInput
+}
+
+export type NetworkCreateOrConnectWithoutRealmLinkInput = {
+  where: Prisma.NetworkWhereUniqueInput
+  create: Prisma.XOR<Prisma.NetworkCreateWithoutRealmLinkInput, Prisma.NetworkUncheckedCreateWithoutRealmLinkInput>
+}
+
+export type NetworkUpsertWithoutRealmLinkInput = {
+  update: Prisma.XOR<Prisma.NetworkUpdateWithoutRealmLinkInput, Prisma.NetworkUncheckedUpdateWithoutRealmLinkInput>
+  create: Prisma.XOR<Prisma.NetworkCreateWithoutRealmLinkInput, Prisma.NetworkUncheckedCreateWithoutRealmLinkInput>
+  where?: Prisma.NetworkWhereInput
+}
+
+export type NetworkUpdateToOneWithWhereWithoutRealmLinkInput = {
+  where?: Prisma.NetworkWhereInput
+  data: Prisma.XOR<Prisma.NetworkUpdateWithoutRealmLinkInput, Prisma.NetworkUncheckedUpdateWithoutRealmLinkInput>
+}
+
+export type NetworkUpdateWithoutRealmLinkInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicListed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  platformSupport?: Prisma.EnumNetworkPlatformSupportFieldUpdateOperationsInput | $Enums.NetworkPlatformSupport
+  javaAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedrockAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instanceId?: Prisma.StringFieldUpdateOperationsInput | string
+  activationKey?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  owner?: Prisma.UserUpdateOneRequiredWithoutNetworksNestedInput
+  backends?: Prisma.BackendUpdateManyWithoutNetworkNestedInput
+}
+
+export type NetworkUncheckedUpdateWithoutRealmLinkInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  nameNormalized?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicListed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  platformSupport?: Prisma.EnumNetworkPlatformSupportFieldUpdateOperationsInput | $Enums.NetworkPlatformSupport
+  javaAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedrockAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  gameVersion?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  region?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  websiteUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  discordUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  instanceId?: Prisma.StringFieldUpdateOperationsInput | string
+  activationKey?: Prisma.StringFieldUpdateOperationsInput | string
+  active?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  ownerId?: Prisma.StringFieldUpdateOperationsInput | string
+  backends?: Prisma.BackendUncheckedUpdateManyWithoutNetworkNestedInput
 }
 
 export type NetworkCreateManyOwnerInput = {
@@ -945,6 +1080,7 @@ export type NetworkUpdateWithoutOwnerInput = {
   activationKey?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   backends?: Prisma.BackendUpdateManyWithoutNetworkNestedInput
+  realmLink?: Prisma.RealmLinkUpdateOneWithoutNetworkNestedInput
 }
 
 export type NetworkUncheckedUpdateWithoutOwnerInput = {
@@ -967,6 +1103,7 @@ export type NetworkUncheckedUpdateWithoutOwnerInput = {
   activationKey?: Prisma.StringFieldUpdateOperationsInput | string
   active?: Prisma.BoolFieldUpdateOperationsInput | boolean
   backends?: Prisma.BackendUncheckedUpdateManyWithoutNetworkNestedInput
+  realmLink?: Prisma.RealmLinkUncheckedUpdateOneWithoutNetworkNestedInput
 }
 
 export type NetworkUncheckedUpdateManyWithoutOwnerInput = {
@@ -1043,6 +1180,7 @@ export type NetworkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   ownerId?: boolean
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   backends?: boolean | Prisma.Network$backendsArgs<ExtArgs>
+  realmLink?: boolean | Prisma.Network$realmLinkArgs<ExtArgs>
   _count?: boolean | Prisma.NetworkCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["network"]>
 
@@ -1118,6 +1256,7 @@ export type NetworkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 export type NetworkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   owner?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   backends?: boolean | Prisma.Network$backendsArgs<ExtArgs>
+  realmLink?: boolean | Prisma.Network$realmLinkArgs<ExtArgs>
   _count?: boolean | Prisma.NetworkCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type NetworkIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1132,6 +1271,7 @@ export type $NetworkPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   objects: {
     owner: Prisma.$UserPayload<ExtArgs>
     backends: Prisma.$BackendPayload<ExtArgs>[]
+    realmLink: Prisma.$RealmLinkPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1549,6 +1689,7 @@ export interface Prisma__NetworkClient<T, Null = never, ExtArgs extends runtime.
   readonly [Symbol.toStringTag]: "PrismaPromise"
   owner<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   backends<T extends Prisma.Network$backendsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Network$backendsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BackendPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  realmLink<T extends Prisma.Network$realmLinkArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Network$realmLinkArgs<ExtArgs>>): Prisma.Prisma__RealmLinkClient<runtime.Types.Result.GetResult<Prisma.$RealmLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2019,6 +2160,25 @@ export type Network$backendsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.BackendScalarFieldEnum | Prisma.BackendScalarFieldEnum[]
+}
+
+/**
+ * Network.realmLink
+ */
+export type Network$realmLinkArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RealmLink
+   */
+  select?: Prisma.RealmLinkSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RealmLink
+   */
+  omit?: Prisma.RealmLinkOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RealmLinkInclude<ExtArgs> | null
+  where?: Prisma.RealmLinkWhereInput
 }
 
 /**

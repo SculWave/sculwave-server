@@ -20,6 +20,9 @@ If using a different deployment root, update all paths and ensure Compose is run
 - `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`: must match the LiveKit server configuration and app runtime.
 - `LIVEKIT_BIND`, `LIVEKIT_PUB_URL`: LiveKit bind address and URL reachable from client devices.
 - `MEDIA_STORAGE_DIR`: path inside the app container; this setup uses `/app/data/media`.
+- `E2EE_ENABLED`, `E2EE_MASTER_SECRET`: end-to-end encryption of voice audio. `E2EE_MASTER_SECRET` must be at least 32 random characters and must not change while players are connected (it derives every room's key). Update every app, web page and desktop client first: older versions cannot hear encrypted rooms. The key is derived by this server, so it protects audio from LiveKit and the network, not from whoever runs this server.
+- `SVC_BRIDGE_ENABLED`: the Simple Voice Chat bridge is on unless this is `false`. **E2EE cannot be used while the bridge is on** (the bridge publishes and listens to audio from the server and cannot join an encrypted room), so set `SVC_BRIDGE_ENABLED=false` to use E2EE. SVC players then cannot join the voice rooms.
+- `REALM_DEBUG=1`: extra Realm bridge logging while troubleshooting. `REALM_WEBRTC_BACKEND=wrtc` or `werift`: optional NetherNet transport for Realms if the default fails.
 
 ## Secret handling
 

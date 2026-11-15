@@ -67,6 +67,7 @@ model Network {
   owner   User   @relation(fields: [ownerId], references: [id])
 
   backends     Backend[]
+  realmLink    RealmLink?
 }
 
 
@@ -104,4 +105,17 @@ model Backend {
   online        Boolean  @default(true)
   lastSeen      DateTime @default(now())
   createdAt     DateTime @default(now())
+}
+
+
+model RealmLink {
+  id              String   @id @default(cuid())
+  networkId       String   @unique
+  network         Network  @relation(fields: [networkId], references: [id], onDelete: Cascade)
+  realmId         String?
+  realmName       String?
+  accountGamertag String?
+  enabled         Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }

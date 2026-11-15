@@ -11,6 +11,8 @@ export async function generateLiveKitToken(roomCode: string, gamertag: string): 
     room: roomCode,
     canPublish: true,
     canSubscribe: true,
+    // Lets a player announce on-device recording to the room (participant attribute).
+    canUpdateOwnMetadata: true,
   })
   return await at.toJwt()
 }

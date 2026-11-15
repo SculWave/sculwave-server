@@ -61,3 +61,8 @@ export type Session = Prisma.SessionModel
  * 
  */
 export type Backend = Prisma.BackendModel
+/**
+ * Model RealmLink
+ * 
+ */
+export type RealmLink = Prisma.RealmLinkModel

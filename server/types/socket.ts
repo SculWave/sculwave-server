@@ -2,7 +2,7 @@ import { PositionUpdatePayload } from './player'
 import { JoinVoiceRoomPayload } from './room'
 
 export interface ServerToClientEvents {
-  'voice-token-ready': (data: { token: string; url: string }) => void
+  'voice-token-ready': (data: { token: string; url: string; e2eeKey?: string }) => void
   'player-joined-voice': (data: { gamertag: string }) => void
   'player-left-voice': (data: { gamertag: string }) => void
   'positions-updated': (data: PositionUpdatePayload) => void
@@ -12,7 +12,7 @@ export interface ServerToClientEvents {
     code: 'ROOM_NOT_FOUND' | 'TOKEN_FAILED' | 'UNKNOWN' | 'TIMEOUT'
   }) => void
   'voice-join-holding': (data: { message: string; expiresAt: number }) => void
-  'voice-room-switch': (payload: { roomCode: string; token: string; url: string }) => void
+  'voice-room-switch': (payload: { roomCode: string; token: string; url: string; e2eeKey?: string }) => void
 
   'debug-instance': (data: { hostname: string }) => void
   'debug-message': (data: { from: string; time: number }) => void

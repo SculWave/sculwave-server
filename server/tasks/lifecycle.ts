@@ -1,4 +1,5 @@
 import { Server } from 'socket.io'
+import { stopAll as stopRealmBots } from '../services/realmBridge/manager'
 import { Server as HttpServer } from 'http'
 import { roomParticipants } from '../state/participants'
 
@@ -317,6 +318,7 @@ export function registerShutdownHandlers(
 ) {
   const shutdown = async (signal: string) => {
     info('Shutdown', '%s received', signal)
+    stopRealmBots()
 
     try {
       for (const room of getAllRooms()) {
