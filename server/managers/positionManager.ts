@@ -75,6 +75,17 @@ export function calculateHearablePlayers(players: Player[]): Map<string, Set<str
   const groups = new Map<string, Player[]>()
   const grid = new Map<string, Player[]>()
 
+  // A group is in a private call when any of its members reports it. Everyone in that group is
+  // cut off from proximity voice in both directions: they hear only the group, and only the
+  // group hears them.
+  const privateGroups = new Set<string>()
+
+  for (const player of players) {
+    if (player.groupId && player.groupPrivate) privateGroups.add(player.groupId)
+  }
+
+  const isPrivate = (player: Player) => !!player.groupId && privateGroups.has(player.groupId)
+
   for (const player of players) {
     const id = player.gamertag.toLowerCase()
 
@@ -116,6 +127,9 @@ export function calculateHearablePlayers(players: Player[]): Map<string, Set<str
 
   // Proximity voice
   for (const player of players) {
+    // In a private call this player hears nobody outside their group.
+    if (isPrivate(player)) continue
+
     const hearable = result.get(player.gamertag.toLowerCase())!
 
     const px = player.x ?? 0
@@ -138,6 +152,9 @@ export function calculateHearablePlayers(players: Player[]): Map<string, Set<str
           if (player.groupId && other.groupId && player.groupId === other.groupId) {
             continue
           }
+
+          // Nobody outside a private call hears the people in it.
+          if (isPrivate(other)) continue
 
           const dx = (other.x ?? 0) - px
           const dy = (other.y ?? 0) - py

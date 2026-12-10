@@ -41,6 +41,11 @@ export function sanitizePlayers(incomingPlayers: any[], existingPlayers: Player[
 
       if (typeof incomingPlayer.groupId === 'string') {
         cleanPlayer.groupId = incomingPlayer.groupId
+
+        // Only meaningful inside a group. Older addons never send it, which means "not private".
+        if (incomingPlayer.groupPrivate === true) {
+          cleanPlayer.groupPrivate = true
+        }
       }
 
       let muted = existing?.isMuted ?? false
