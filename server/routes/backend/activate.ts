@@ -24,7 +24,6 @@ export async function handleBackendActivate(
   })
 
   req.on('end', async () => {
-    log('BackendActivate', 'END %s', body)
     try {
       const {
         activationKey,
@@ -38,6 +37,14 @@ export async function handleBackendActivate(
       } = JSON.parse(body)
 
       if (typeof activationKey !== 'string' || activationKey.length === 0) {
+        res.writeHead(400)
+        res.end()
+        return
+      }
+      if (
+        backendId !== undefined &&
+        (typeof backendId !== 'string' || backendId.length === 0)
+      ) {
         res.writeHead(400)
         res.end()
         return
@@ -70,6 +77,19 @@ export async function handleBackendActivate(
             backendId,
           },
         })
+
+        if (!backend || backend.networkId !== network.id) {
+          res.writeHead(404, {
+            'Content-Type': 'application/json',
+          })
+          res.end(
+            JSON.stringify({
+              success: false,
+              message: 'Backend not found for this network.',
+            }),
+          )
+          return
+        }
       }
 
       if (backend) {
@@ -111,14 +131,6 @@ export async function handleBackendActivate(
           }
         })
       }
-
-      const verify = await prisma.backend.findUnique({
-        where: {
-          backendId: backend.backendId,
-        },
-      })
-
-      log('Verify', '%o', verify)
 
       info('Activate', 'Created/Found backend: %o', {
         backendId: backend.backendId,
