@@ -14,7 +14,11 @@ export interface BackendClientToServerEvents {
   /** One Opus frame from a Simple Voice Chat player, to be published into the room. */
   'svc-audio': (gamertag: string, opus: Buffer) => void
 
-  'backend-register': (data: { backendId: string; instanceId: string }) => void
+  'backend-register': (data: {
+    backendId: string
+    instanceId: string
+    activationKey: string
+  }) => void
 
   'backend-shutdown': () => void
 }

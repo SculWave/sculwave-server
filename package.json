@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "prisma generate && next build --webpack && node build-server.mjs",
-    "start": "NODE_ENV=production node dist/server.js"
+    "start": "NODE_ENV=production node dist/server.js",
+    "test:security": "tsx --test server/services/backendRegistrationAuthorization.test.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",

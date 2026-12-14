@@ -4,7 +4,7 @@ Sculwave welcomes responsible security research and reports that help protect it
 
 ## Reporting a vulnerability
 
-**Security contact:** [REPLACE WITH A MONITORED SECURITY EMAIL OR PRIVATE REPORTING LINK]
+**Report privately:** [Submit a vulnerability report through GitHub Security Advisories](https://github.com/SculWave/sculwave-server/security/advisories/new).
 
 Please report suspected security vulnerabilities privately. Do not publish credentials, sensitive personal data, or detailed exploit instructions in public issues.
 
@@ -59,4 +59,4 @@ Sculwave is currently in beta. Security fixes and support availability may vary 
 
 Making source code available allows independent inspection, but does not establish that Sculwave has undergone a professional security audit or is free of vulnerabilities.
 
-Please report suspected vulnerabilities using the private contact method listed above.
+Please report suspected vulnerabilities using the private GitHub Security Advisory link listed above.

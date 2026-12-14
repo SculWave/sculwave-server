@@ -24,6 +24,8 @@ import { voiceStateBridge } from '../services/livekit/VoiceStateBridge'
 import { svcBridge } from '../services/svcBridge/SvcBridgeManager'
 import { SVC_BRIDGE_ENABLED } from '../config/env'
 import { SVC_MAX_OPUS_PACKET_BYTES } from '../config/constants'
+import { prisma } from '../database/prisma'
+import { isBackendRegistrationAuthorized } from '../services/backendRegistrationAuthorization'
 
 type BackendNamespace = Namespace<
   BackendClientToServerEvents,
@@ -46,7 +48,12 @@ export function registerBackendSocketHandlers(io: Server) {
     let svcRoomCode: string | undefined
 
     socket.on('disconnect', (reason) => {
-      backendSocketStore.delete(socket.data.backendId!)
+      if (
+        socket.data.backendId &&
+        backendSocketStore.get(socket.data.backendId) === socket.id
+      ) {
+        backendSocketStore.delete(socket.data.backendId)
+      }
 
       if (svcRoomCode) {
         void svcBridge.stopRoom(svcRoomCode)
@@ -105,21 +112,58 @@ export function registerBackendSocketHandlers(io: Server) {
     })
 
     socket.on('backend-register', async (data) => {
-      if (!data.backendId || !data.instanceId) {
+      if (
+        !data ||
+        typeof data.backendId !== 'string' ||
+        data.backendId.length === 0 ||
+        typeof data.instanceId !== 'string' ||
+        data.instanceId.length === 0 ||
+        typeof data.activationKey !== 'string' ||
+        data.activationKey.length === 0
+      ) {
         socket.emit('backend-register-failed', 'INVALID_REQUEST')
 
         return
       }
 
-      socket.data.backendId = data.backendId
-      socket.data.instanceId = data.instanceId
-
       try {
+        const network = await prisma.network.findUnique({
+          where: { activationKey: data.activationKey },
+          select: {
+            id: true,
+            instanceId: true,
+            activationKey: true,
+            active: true,
+          },
+        })
+        const backend = network
+          ? await prisma.backend.findUnique({
+              where: { backendId: data.backendId },
+              select: {
+                backendId: true,
+                networkId: true,
+              },
+            })
+          : null
+
+        if (
+          !isBackendRegistrationAuthorized(
+            network,
+            backend,
+            data,
+          )
+        ) {
+          socket.emit('backend-register-failed', 'UNAUTHORIZED')
+          socket.disconnect(true)
+          return
+        }
+
         await registerBackend(data.backendId, data.instanceId)
 
         await markBackendOnline(data.backendId)
 
-
+        socket.data.backendId = data.backendId
+        socket.data.instanceId = data.instanceId
 
         const room = await createRoom(data.instanceId, data.backendId)
         await speakingMonitor.start(room.roomCode)
@@ -129,7 +173,8 @@ export function registerBackendSocketHandlers(io: Server) {
           roomCode: room.roomCode,
           token: room.authToken,
         })
-      } catch {
+      } catch (err) {
+        log('BackendSocket', 'Registration failed: %o', err)
         socket.emit('backend-register-failed', 'REGISTER_FAILED')
       }
     })
