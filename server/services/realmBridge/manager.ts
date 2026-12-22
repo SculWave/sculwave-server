@@ -74,7 +74,8 @@ async function loadAuth(): Promise<{ Authflow: any; Titles: any; RealmAPI: any }
 
 async function makeAuthflow(networkId: string, s: Slot) {
   const { Authflow, Titles } = await loadAuth()
-  fs.mkdirSync(authDir(networkId), { recursive: true })
+  // Holds Microsoft sign-in tokens of the bot account: readable by this user only.
+  fs.mkdirSync(authDir(networkId), { recursive: true, mode: 0o700 })
   return new Authflow(
     networkId,
     authDir(networkId),

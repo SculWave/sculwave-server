@@ -17,6 +17,12 @@ export interface BackendClientToServerEvents {
   'backend-register': (data: { backendId: string; instanceId: string }) => void
 
   'backend-shutdown': () => void
+
+  /** The player answered the in-game confirmation window (or !allow / !deny). */
+  'voice-verify-response': (data: { id: string; gamertag: string; approved: boolean }) => void
+
+  /** The add-on says it can show the in-game confirmation window. */
+  'voice-verify-ready': () => void
 }
 
 export interface BackendServerToClientEvents {
@@ -41,6 +47,8 @@ export interface BackendServerToClientEvents {
 
   /** One Opus frame of an app player for Simple Voice Chat players. Empty = end of utterance. */
   'svc-playback': (gamertag: string, opus: Buffer) => void
+
+  'voice-verify-request': (data: { id: string; gamertag: string; label: string; ttl: number }) => void
 }
 
 export interface BackendInterServerEvents { }
@@ -51,4 +59,9 @@ export interface BackendSocketData {
   instanceId?: string
 
   authenticated?: boolean
+
+  /** The add-on announced it can show the in-game confirmation window. */
+  verifyReady?: boolean
+
+  verifyRefreshedAt?: number
 }

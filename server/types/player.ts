@@ -5,6 +5,8 @@ export interface Player {
   z?: number
   dimension?: string
   groupId?: string
+  /** The player's group is in a private call: only group members hear them or are heard by them. */
+  groupPrivate?: boolean
   isMuted?: boolean
 }
 

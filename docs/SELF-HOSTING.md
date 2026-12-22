@@ -82,14 +82,15 @@ If extraction created a nested directory, move into that directory or place its 
 
 ## 4. Configure environment variables
 
-Create the server's private environment file:
+Create the server's private environment file with fresh random secrets:
 
 ```bash
 cd /opt/sculwave
-cp .env.example .env
-chmod 600 .env
-nano .env
+./tools/setup-env.sh
+nano .env      # set PUBLIC_URL and LIVEKIT_PUB_URL
 ```
+
+The script prints the dashboard password once. The server **refuses to start** while a password or LiveKit key is still a `REPLACE_ME` placeholder or one of the old example values (set `ALLOW_WEAK_SECRETS=true` only for a throwaway test). If you started from an older copy of `.env.example`, run `./tools/setup-env.sh --force` and see the PostgreSQL note below before changing `POSTGRES_PASSWORD` on an existing database.
 
 If `.env` already exists, back it up before editing rather than overwriting it:
 
@@ -116,10 +117,31 @@ Set the required values in `.env` according to the `.env.example` from the exact
 | `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` | Credentials that must match the LiveKit server configuration and app configuration. |
 | `LIVEKIT_BIND`, `LIVEKIT_PUB_URL` | Host binding and client-facing LiveKit URL. The client-facing URL must be reachable from each client device. |
 | `MEDIA_STORAGE_DIR` | Media path inside the app container; this setup uses `/app/data/media`. |
+| `PUBLIC_URL` | Address of this server as players and Minecraft servers reach it. It is written into the pre-configured add-on download, so set it before downloading one. |
+| `VOICE_VERIFY` | `1` (default in `.env.example`): a player joining voice must press Allow in a window inside Minecraft, so nobody can join under another player's gamertag. Needs add-on 1.2.0 or newer. Older add-ons are not asked. `0` turns it off. |
+| `TRUSTED_PROXY` | `true` only when the app is reachable exclusively through your own reverse proxy (the bundled Caddy). It makes the login lockout and join limits use the real visitor address. Leave `false` otherwise. |
+| `ENABLE_DEBUG_ROUTES` | Developer-only routes. Leave unset. They never run in a production build. |
 
 Treat the actual `.env.example` and `docker-compose.selfhost.yml` as authoritative if names or defaults differ in your revision. Never commit or publicly share `.env`.
 
 **Important:** `POSTGRES_PASSWORD` is applied when PostgreSQL first initializes its data directory. Changing the value in `.env` does not change the password inside an already-initialized database.
+
+## 4b. Add-on files and pre-configured downloads
+
+The dashboard has **Download Pre-configured Add-on** buttons (Dedicated Server Setup and Realm Setup). They give a network owner the add-on with their activation key and this server's `PUBLIC_URL` already inside, so no commands are needed in game. The plain add-on and the manual commands keep working.
+
+The add-on files themselves are read from `data/addons/` (no internet needed). Download the official files once and drop them in:
+
+```bash
+cd /opt/sculwave/data/addons
+# Realm build: the file name contains "realm"; Dedicated Server build: any other name
+ls
+#   Sculwave-Realm.mcaddon   sculwave-bedrock.zip
+```
+
+The newest matching file wins, so updating the add-on means dropping in the new file. If the folder has no matching file, the server tries the latest GitHub release (`GITHUB_REPO_BEDROCK` / `GITHUB_REPO_REALM`, optional `GITHUB_TOKEN`).
+
+Anyone who gets a pre-configured file can use your activation key, so do not share it. If one leaks, regenerate the key in the dashboard; the old file stops working.
 
 ## 5. Check the server deployment configuration
 
@@ -365,6 +387,9 @@ Replace the placeholder with the exact volume name. Do not run `docker compose d
 - Keep the operating system and Docker packages patched.
 - Back up both the database and `/opt/sculwave/data/media`; test restoration periodically.
 - Never delete Docker volumes to solve routine build or startup issues.
+- Keep `VOICE_VERIFY=1` and update players' Minecraft add-on to 1.2.0 or newer: without it anyone who knows a room code and a player's name can join voice as that player.
+- Use `https` for `PUBLIC_URL` and set `TRUSTED_PROXY=true` when using the Caddy `domain` profile.
+- `data/realm-auth` holds the Realm bot's Microsoft sign-in tokens: keep it `chmod 700` and out of backups you share.
 
 ## Project files to know
 

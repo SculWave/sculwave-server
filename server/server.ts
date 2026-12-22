@@ -26,13 +26,13 @@ import { error, info, log } from './utils/logger'
 import { registerBackendSocketHandlers } from './sockets/backend'
 import { registerPlayerEventHandler } from './sockets/playerEventHandler'
 
-import { TELEMETRY_ENABLED } from './config/mode'
 import { handleSelfHostedGuard } from './routes/selfHostedGuard'
 import { handleLocalAuth } from './routes/auth/localAuth'
 import { handleSelfHostedAccess } from './routes/auth/selfHostedAccess'
 import { handleMediaFile } from './routes/mediaFiles'
 import { startAll as startRealmBots } from './services/realmBridge/manager'
 import { warnIfE2eeMisconfigured } from './services/e2ee'
+import { assertStrongSecrets } from './config/secretsCheck'
 
 const dev = process.env.NODE_ENV !== 'production'
 const app = next({ dev })
@@ -41,6 +41,8 @@ const handle = app.getRequestHandler()
 //MAIN ALL WORKING BLOCK
 
 app.prepare().then(async () => {
+  assertStrongSecrets()
+
   await connectRedisServices()
   await leaderElection.start()
 

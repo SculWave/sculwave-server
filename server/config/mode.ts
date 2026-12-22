@@ -2,7 +2,7 @@
  * Deployment mode flags.
  *
  * SELF_HOSTED=true  -> community edition: no billing or plan limits,
- *                      no telemetry/operations dashboard.
+ *                      no billing, no telemetry of any kind.
  * SELF_HOSTED unset -> hosted edition: behaves exactly as before.
  *
  * Read at runtime (not build time), so one image works for both editions.
@@ -14,13 +14,6 @@ function flag(value: string | undefined, fallback: boolean): boolean {
 }
 
 export const SELF_HOSTED = flag(process.env.SELF_HOSTED, false)
-
-/**
- * Internal operations telemetry (NOC dashboard, /telemetry socket namespace,
- * /api/telemetry/* routes, Redis telemetry state, node metrics polling).
- * Off by default when self-hosted; operators can opt in with TELEMETRY_ENABLED=true.
- */
-export const TELEMETRY_ENABLED = flag(process.env.TELEMETRY_ENABLED, !SELF_HOSTED)
 
 /**
  * Public address of this server (what players/plugins/apps should use),

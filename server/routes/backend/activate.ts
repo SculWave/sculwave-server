@@ -3,6 +3,19 @@ import { IncomingMessage, ServerResponse } from 'http'
 
 import { prisma } from '../../database/prisma'
 import { error, info, log } from '@/server/utils/logger'
+import { requestIp } from '../../utils/clientIp'
+import { RateLimiter } from '../../utils/rateLimit'
+
+const MAX_BODY_BYTES = 8 * 1024
+// Activation is called once per add-on start, so a handful per minute per address is plenty.
+const activateAttempts = new RateLimiter(30, 60_000)
+
+/** Plain text of a sane size, or undefined. Keeps odd values out of the database. */
+function text(value: unknown, max: number): string | undefined {
+  if (typeof value !== 'string') return undefined
+  const v = value.trim()
+  return v.length > 0 && v.length <= max ? v : undefined
+}
 
 export async function handleBackendActivate(
   req: IncomingMessage,
@@ -16,15 +29,30 @@ export async function handleBackendActivate(
   }
 
   log('BackendActivate', 'MATCHED ROUTE')
+
+  if (!activateAttempts.allow(requestIp(req))) {
+    res.writeHead(429)
+    res.end()
+    return true
+  }
+
   let body = ''
+  let tooLarge = false
 
   req.on('data', (chunk) => {
-    log('BackendActivate', 'DATA %d', chunk.length)
+    if (tooLarge) return
     body += chunk
+    if (body.length > MAX_BODY_BYTES) {
+      tooLarge = true
+      res.writeHead(413)
+      res.end()
+      req.destroy()
+    }
   })
 
   req.on('end', async () => {
-    log('BackendActivate', 'END %s', body)
+    if (tooLarge) return
+    // The body holds the activation key, so it is never logged.
     try {
       const {
         activationKey,
@@ -36,6 +64,11 @@ export async function handleBackendActivate(
         entryPoint,
         entryPointPriority,
       } = JSON.parse(body)
+
+      const cleanName = text(serverName, 64) ?? 'Server'
+      const cleanPlatform = text(platform, 32)
+      const cleanPluginVersion = text(pluginVersion, 32)
+      const cleanMcVersion = text(minecraftVersion, 32)
 
       if (typeof activationKey !== 'string' || activationKey.length === 0) {
         res.writeHead(400)
@@ -64,10 +97,12 @@ export async function handleBackendActivate(
 
       let backend = null
 
-      if (backendId) {
-        backend = await prisma.backend.findUnique({
+      if (typeof backendId === 'string' && backendId.length > 0 && backendId.length <= 64) {
+        // Only a backend of THIS network may be updated. A key must never touch another network's server.
+        backend = await prisma.backend.findFirst({
           where: {
             backendId,
+            networkId: network.id,
           },
         })
       }
@@ -79,10 +114,10 @@ export async function handleBackendActivate(
           },
 
           data: {
-            name: serverName,
-            platform,
-            pluginVersion,
-            mcVersion: minecraftVersion,
+            name: cleanName,
+            platform: cleanPlatform,
+            pluginVersion: cleanPluginVersion,
+            mcVersion: cleanMcVersion,
             entryPoint: entryPoint === true,
             entryPointPriority:
               entryPoint === true && Number.isInteger(entryPointPriority) && entryPointPriority >= 1
@@ -97,10 +132,10 @@ export async function handleBackendActivate(
           data: {
             backendId: crypto.randomUUID(),
             networkId: network.id,
-            name: serverName,
-            platform,
-            pluginVersion,
-            mcVersion: minecraftVersion,
+            name: cleanName,
+            platform: cleanPlatform,
+            pluginVersion: cleanPluginVersion,
+            mcVersion: cleanMcVersion,
             entryPoint: entryPoint === true,
             entryPointPriority:
               entryPoint === true && Number.isInteger(entryPointPriority) && entryPointPriority >= 1
@@ -112,13 +147,6 @@ export async function handleBackendActivate(
         })
       }
 
-      const verify = await prisma.backend.findUnique({
-        where: {
-          backendId: backend.backendId,
-        },
-      })
-
-      log('Verify', '%o', verify)
 
       info('Activate', 'Created/Found backend: %o', {
         backendId: backend.backendId,

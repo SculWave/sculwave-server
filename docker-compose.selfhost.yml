@@ -1,6 +1,6 @@
 # Self-hosted (community) edition: single node, no billing/telemetry; local dashboard password auth.
 #
-#   cp .env.example .env            # edit it
+#   ./tools/setup-env.sh            # creates .env with random secrets, then edit PUBLIC_URL
 #   docker compose -f docker-compose.selfhost.yml up -d --build
 #   -> open http://localhost:3000
 #
@@ -17,15 +17,19 @@ services:
       - .env
     environment:
       SELF_HOSTED: "true"
-      TELEMETRY_ENABLED: ${TELEMETRY_ENABLED:-false}
       DATABASE_URL: postgresql://sculwave:${POSTGRES_PASSWORD}@postgres:5432/sculwave
       REDIS_URL: redis://redis:6379
       LIVEKIT_URL: ws://livekit:7880
       LIVEKIT_PUB_URL: ${LIVEKIT_PUB_URL:-ws://localhost:7880}
       MEDIA_STORAGE_DIR: /app/data/media
+      ADDON_DIR: /app/data/addons
+      VOICE_VERIFY: ${VOICE_VERIFY:-1}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-false}
       REALM_AUTH_DIR: /app/data/realm-auth
     volumes:
       - ./data/media:/app/data/media
+      # Official add-on files (.mcaddon / .zip) for the pre-configured download buttons. Read only.
+      - ./data/addons:/app/data/addons:ro
       # Microsoft sign-in tokens of Realm bot accounts. Treat as secrets.
       - ./data/realm-auth:/app/data/realm-auth
     ports:

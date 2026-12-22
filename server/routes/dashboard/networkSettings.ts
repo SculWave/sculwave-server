@@ -5,6 +5,15 @@ import { requireSession } from '../../auth/requireSession'
 import { normalizeNetworkName } from '../../utils/networkName'
 import { Prisma } from '@/server/generated/prisma/client'
 
+/**
+ * Links shown on public pages: empty, an http(s) address, or a path on this site. Anything else
+ * (javascript:, data:, ...) is refused so it can never end up in an href or src.
+ */
+function isSafeUrl(value: string): boolean {
+  const v = value.trim()
+  return v === '' || /^https?:\/\//i.test(v) || /^\/(?!\/)/.test(v)
+}
+
 export async function handleNetworkSettings(
   req: IncomingMessage,
   res: ServerResponse,
@@ -103,7 +112,8 @@ export async function handleNetworkSettings(
         imageUrl !== undefined &&
         imageUrl !== null &&
         (typeof imageUrl !== 'string' ||
-          imageUrl.trim().length > 2048)
+          imageUrl.trim().length > 2048 ||
+          !isSafeUrl(imageUrl))
       ) {
         res.writeHead(400)
         res.end(
@@ -209,7 +219,8 @@ export async function handleNetworkSettings(
         websiteUrl !== undefined &&
         websiteUrl !== null &&
         (typeof websiteUrl !== 'string' ||
-          websiteUrl.trim().length > 2048)
+          websiteUrl.trim().length > 2048 ||
+          !isSafeUrl(websiteUrl))
       ) {
         res.writeHead(400)
         res.end(
@@ -225,7 +236,8 @@ export async function handleNetworkSettings(
         discordUrl !== undefined &&
         discordUrl !== null &&
         (typeof discordUrl !== 'string' ||
-          discordUrl.trim().length > 2048)
+          discordUrl.trim().length > 2048 ||
+          !isSafeUrl(discordUrl))
       ) {
         res.writeHead(400)
         res.end(

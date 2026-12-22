@@ -3,6 +3,7 @@ import crypto from 'crypto'
 import { SELF_HOSTED } from '../../config/mode'
 import { getLocalAdmin } from '../../auth/localUser'
 import { createSession, revokeSession } from '../../auth/session'
+import { requestIp } from '../../utils/clientIp'
 
 const COOKIE_NAME = 'ew_session'
 const WINDOW_MS = 15 * 60 * 1000
@@ -38,8 +39,8 @@ async function readBody(req: IncomingMessage): Promise<any> {
   return JSON.parse(body || '{}')
 }
 function clientKey(req: IncomingMessage) {
-  // Deliberately do not trust X-Forwarded-For; the app may not be behind a trusted proxy.
-  return req.socket.remoteAddress || 'unknown'
+  // The X-Forwarded-For header is only used when TRUSTED_PROXY=true (see utils/clientIp.ts).
+  return requestIp(req) || 'unknown'
 }
 
 export async function handleLocalAuth(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<boolean> {

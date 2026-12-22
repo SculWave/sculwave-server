@@ -9,7 +9,16 @@ export interface ServerToClientEvents {
   'room-expired': () => void
   'voice-join-rejected': (data: {
     reason: string
-    code: 'ROOM_NOT_FOUND' | 'TOKEN_FAILED' | 'UNKNOWN' | 'TIMEOUT'
+    code:
+      | 'ROOM_NOT_FOUND'
+      | 'TOKEN_FAILED'
+      | 'UNKNOWN'
+      | 'TIMEOUT'
+      | 'VERIFY_DENIED'
+      | 'VERIFY_PENDING'
+      | 'VERIFY_BLOCKED'
+      | 'VERIFY_RATE_LIMIT'
+      | 'VERIFY_TIMEOUT'
   }) => void
   'voice-join-holding': (data: { message: string; expiresAt: number }) => void
   'voice-room-switch': (payload: { roomCode: string; token: string; url: string; e2eeKey?: string }) => void

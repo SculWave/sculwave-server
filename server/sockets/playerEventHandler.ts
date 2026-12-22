@@ -2,6 +2,8 @@ import { Server } from 'socket.io'
 
 import { playerEventStore } from '../services/playerEventRedis/PlayerEventStore'
 import { playerSockets } from '../state/socketIndex'
+import { takeWaiting } from '../services/voiceVerify'
+import { proceedJoin } from './joinVoiceRoom'
 
 import type {
   ClientToServerEvents,
@@ -19,6 +21,27 @@ export function registerPlayerEventHandler(
   >,
 ) {
   playerEventStore.subscribe(async (event) => {
+
+    // The player answered the in-game confirmation. The waiting client is not registered under its
+    // gamertag yet, so this is handled before the lookup below. Only the node that holds that client
+    // knows the request id; every other node ignores it.
+    if (event.type === 'VERIFY_ANSWERED') {
+      if (event.mode !== 'join' || !event.socketId) return
+      if (!takeWaiting(event.requestId)) return
+
+      const waitingSocket = io.sockets.sockets.get(event.socketId)
+      if (!waitingSocket) return
+
+      if (event.approved) {
+        await proceedJoin(io, waitingSocket, event.roomCode, event.gamertag)
+      } else {
+        waitingSocket.emit('voice-join-rejected', {
+          code: 'VERIFY_DENIED',
+          reason: 'The player denied this device in Minecraft.',
+        })
+      }
+      return
+    }
 
     const socketId = playerSockets.get(
       event.gamertag.toLowerCase(),

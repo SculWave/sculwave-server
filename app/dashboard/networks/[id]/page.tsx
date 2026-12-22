@@ -124,6 +124,21 @@ export default async function NetworkPage({ params }: Props) {
           </Link>
 
           <Link
+            href={`/dashboard/networks/${network.id}/dedicated`}
+            className="group border border-border bg-secondary/40 p-7 transition-colors hover:border-primary hover:bg-secondary/60"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-xl font-semibold text-foreground">Dedicated Server Setup</h3>
+              <span className="text-primary transition-transform group-hover:translate-x-1">→</span>
+            </div>
+
+            <p className="mt-4 text-sm leading-6 text-muted-foreground">
+              Download the Bedrock add-on already configured with your activation key and connect your
+              Bedrock Dedicated Server.
+            </p>
+          </Link>
+
+          <Link
             href={`/dashboard/networks/${network.id}/realm`}
             className="group border border-border bg-secondary/40 p-7 transition-colors hover:border-primary hover:bg-secondary/60"
           >

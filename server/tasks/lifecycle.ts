@@ -28,7 +28,6 @@ import { error, info, log } from '../utils/logger'
 import { roomIndexStore } from '../services/roomIndexRedis/RoomIndexStore'
 import { playerSessionStore } from '../services/playerSessionRedis/PlayerSessionStor'
 import { speakingMonitor } from '../services/livekit/SpeakingMonitor'
-import { TELEMETRY_ENABLED } from '../config/mode'
 
 export function startLifecycleWorkers(
   io: Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>,
