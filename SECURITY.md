@@ -4,7 +4,7 @@ Sculwave welcomes responsible security research and reports that help protect it
 
 ## Reporting a vulnerability
 
-**Security contact:** [REPLACE WITH A MONITORED SECURITY EMAIL OR PRIVATE REPORTING LINK]
+**Security contact:** [info@sculwave.com]
 
 Please report suspected security vulnerabilities privately. Do not publish credentials, sensitive personal data, or detailed exploit instructions in public issues.
 
