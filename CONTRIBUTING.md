@@ -45,7 +45,7 @@ Contributors may be asked to revise changes before they are accepted.
 
 ## Licensing
 
-Sculwave is distributed under the PolyForm Shield License 1.0.0. Read the repository's [LICENSE](LICENSE) before contributing.
+Sculwave is distributed under the PolyForm Shield License 1.0.0. Read the repository's [LICENSE](LICENSE.txt) before contributing.
 
 Only submit material that you have the right to contribute. Identify third-party code and its applicable license when relevant.
 
