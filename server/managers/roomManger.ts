@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto'
+
 import type { RoomData } from '../types/room'
 import type { Player } from '../types/player'
 
@@ -21,7 +23,8 @@ export async function createRoom(
   backendId: string = DEFAULT_BACKEND_ID,
 ) {
   const roomCode = generateUniqueCode()
-  const authToken = Math.random().toString(36).substring(2, 15)
+  // Unguessable: this token is what proves a backend socket belongs to its room.
+  const authToken = randomBytes(24).toString('base64url')
 
   const room: RoomData = {
     roomCode,

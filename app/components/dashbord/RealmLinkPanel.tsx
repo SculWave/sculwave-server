@@ -300,6 +300,24 @@ export default function RealmLinkPanel({ networkId }: { networkId: string }) {
               admin.
             </p>
 
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <a
+                href={`/api/dashboard/networks/${networkId}/addon?target=realm`}
+                className="inline-flex w-full items-center justify-center border border-primary bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:w-auto"
+              >
+                Download Pre-configured Addon
+              </a>
+            </div>
+
+            <p className="mt-3 text-sm text-muted-foreground">
+              The pre-configured addon already contains your activation key, this server's address
+              {status.gamertag
+                ? ' and your bridge bot name, so you can skip the commands below.'
+                : '. Sign in the bridge bot first to have its name included too.'}{' '}
+              It is private to your network, so do not share or post the file. If you would rather
+              use the plain addon, use the commands below.
+            </p>
+
             <pre className="mt-6 overflow-x-auto border border-border bg-secondary/40 p-6 font-mono text-sm text-accent">
               {bridgeCommand}
             </pre>

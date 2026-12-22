@@ -19,6 +19,7 @@ import {
 import {
   calculateHearablePlayers,
   buildDesiredSubscriptions,
+  hasPrivacyChanged,
   applySubscriptionUpdate,
 } from '../managers/positionManager'
 import { updateRoomPlayers } from '../managers/roomManger'
@@ -32,6 +33,8 @@ import { error, info, log } from '../utils/logger'
 import { playerEventStore } from './playerEventRedis/PlayerEventStore'
 import { playerSessionStore } from './playerSessionRedis/PlayerSessionStor'
 import { svcBridge } from './svcBridge/SvcBridgeManager'
+import { verifyEnabled, verifyStore, sendVerifyRequest } from './voiceVerify'
+import { PENDING_TTL_S } from './voiceVerifyCore'
 
 export async function processBackendHeartbeat(
   io: Server<ClientToServerEvents, ServerToClientEvents, InterServerEvents, SocketData>,
@@ -183,10 +186,15 @@ export async function processBackendHeartbeat(
   // must not hear mod players twice. No-op when the bridge is not active for this room.
   svcBridge.adjustMatrix(code, hearMatrix)
 
-  const updates = buildDesiredSubscriptions(code, hearMatrix)
+  // A private call was switched on or off. Reload the audio tracks and re-send every subscription
+  // once, so nobody keeps hearing (or misses) someone because of stale state.
+  const privacyChanged = hasPrivacyChanged(code, mergedPlayers)
+  if (privacyChanged) await refreshParticipantCache(code)
+
+  const updates = buildDesiredSubscriptions(code, hearMatrix, { fullReconcile: privacyChanged })
 
   for (const update of updates) {
-    if (update.add.length === 0 && update.remove.length === 0) continue
+    if (update.add.length === 0 && update.remove.length === 0 && !privacyChanged) continue
 
     await applySubscriptionUpdate(code, update)
   }
@@ -292,6 +300,58 @@ export async function processBackendHeartbeat(
         session.selectedInstanceId ?? 'unknown',
       )
 
+      continue
+    }
+
+    // The join came from a device nobody has confirmed yet: ask the real player in Minecraft first.
+    if (
+      verifyEnabled() &&
+      session.verifyRequired &&
+      !session.verified &&
+      (await verifyStore.isSupported(backendId))
+    ) {
+      if (await verifyStore.get(lowerGamertag)) continue // already waiting for the answer
+
+      const res = await verifyStore.create({
+        gamertag: lowerGamertag,
+        mode: 'held',
+        backendId,
+        instanceId,
+        roomCode: code,
+        deviceId: session.deviceId,
+        blockKeys: session.blockKeys ?? [],
+        ip: session.verifyIp,
+        label: session.deviceLabel ?? 'web browser',
+      })
+
+      if (!res.ok) {
+        if (res.reason === 'PENDING') continue
+
+        // Denied before, or too many attempts: end the hold instead of asking again and again.
+        await playerEventStore.publish({
+          type: 'VOICE_REJECTED',
+          gamertag: socketGamertag,
+          payload: {
+            code: res.reason === 'RATE' ? 'VERIFY_RATE_LIMIT' : 'VERIFY_BLOCKED',
+            reason:
+              res.reason === 'RATE'
+                ? 'Too many confirmation attempts. Try again later.'
+                : 'This device was denied for that gamertag. Try again in a few minutes.',
+          },
+        })
+        session.holdStartedAt = undefined
+        session.verifyRequired = false
+        await playerSessionStore.set(lowerGamertag, session)
+        continue
+      }
+
+      await sendVerifyRequest({
+        backendId,
+        gamertag: socketGamertag,
+        id: res.pending.id,
+        label: res.pending.label,
+        ttl: PENDING_TTL_S,
+      })
       continue
     }
 

@@ -2,6 +2,17 @@
 # HTTPS pages, so voice chat will not work over plain HTTP.
 {$APP_DOMAIN} {
 	encode gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), geolocation=()"
+		-Server
+	}
+
+	# Caddy replaces any X-Forwarded-For the visitor sent, so the app can trust it (TRUSTED_PROXY=true).
 	reverse_proxy app:3000
 }
 

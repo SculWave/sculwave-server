@@ -49,10 +49,10 @@ export interface BridgeOptions {
 
 const HTTP_ALLOWED = new Set(["/api/backend/activate"]);
 const NAMESPACE = "/backend";
-const TO_BACKEND = new Set(["backend-register", "backend-auth", "backend-heartbeat", "backend-shutdown"]);
+const TO_BACKEND = new Set(["backend-register", "backend-auth", "backend-heartbeat", "backend-shutdown", "voice-verify-response", "voice-verify-ready"]);
 const FROM_BACKEND = new Set([
     "backend-register-success", "backend-register-failed",
-    "backend-auth-success", "backend-auth-failed", "voice-state",
+    "backend-auth-success", "backend-auth-failed", "voice-state", "voice-verify-request",
 ]);
 const MAX_HTTP_BODY = 8192;
 const MAX_PLAYERS = 500;

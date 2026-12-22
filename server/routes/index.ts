@@ -25,8 +25,8 @@ import { handleNetworkSettings } from './dashboard/networkSettings'
 import { handleDiscoveryNetworks } from './networks/networks'
 import { handleResolveNetwork } from './networks/resolve'
 import { handleNetworkMedia } from './dashboard/networkMedia'
+import { handlePersonalizedAddon } from './dashboard/personalizedAddon'
 import { handleRealm } from './dashboard/realm'
-import { TELEMETRY_ENABLED } from '../config/mode'
 
 export async function handleApiRoutes(
   req: IncomingMessage,
@@ -62,11 +62,16 @@ export async function handleApiRoutes(
     return true
   }
 
-  if (await handleDistributedTest(req, res, pathname)) {
+  // Developer-only routes: they can broadcast any event to every connected client and write to Redis.
+  // Off unless ENABLE_DEBUG_ROUTES=true, and never in a production build.
+  const debugRoutes =
+    process.env.ENABLE_DEBUG_ROUTES === 'true' && process.env.NODE_ENV !== 'production'
+
+  if (debugRoutes && (await handleDistributedTest(req, res, pathname))) {
     return true
   }
 
-  if (await handleSocketDebug(req, res, pathname, io)) {
+  if (debugRoutes && (await handleSocketDebug(req, res, pathname, io))) {
     return true
   }
 
@@ -85,6 +90,8 @@ export async function handleApiRoutes(
   if (await handleNetworkMedia(req, res, pathname)) {
     return true
   }
+
+  if (await handlePersonalizedAddon(req, res, pathname)) return true
 
   if (await handleRealm(req, res, pathname)) return true
 

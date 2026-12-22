@@ -24,7 +24,16 @@ export function diffSubscriptions(current: Set<string>, desired: Set<string>) {
   return { add, remove }
 }
 
-export function buildDesiredSubscriptions(roomCode: string, hearMatrix: Map<string, Set<string>>) {
+type BuildOptions = {
+  /** Ignore the remembered state and (un)subscribe every other participant explicitly. */
+  fullReconcile?: boolean
+}
+
+export function buildDesiredSubscriptions(
+  roomCode: string,
+  hearMatrix: Map<string, Set<string>>,
+  options: BuildOptions = {},
+) {
   const participants = roomParticipants.get(roomCode)
 
   if (!participants) return []
@@ -37,9 +46,15 @@ export function buildDesiredSubscriptions(roomCode: string, hearMatrix: Map<stri
   }[] = []
 
   for (const [listener, hearable] of hearMatrix.entries()) {
-    const current = getPlayerSubscriptions(roomCode, listener)
+    // After a privacy change nothing remembered can be trusted, so every other participant is
+    // told explicitly whether to be heard (add) or not (remove).
+    const current = options.fullReconcile
+      ? new Set<string>(participants.keys())
+      : getPlayerSubscriptions(roomCode, listener)
 
-    const diff = diffSubscriptions(current, hearable)
+    const diff = options.fullReconcile
+      ? { add: new Set(hearable), remove: new Set([...current].filter((id) => !hearable.has(id) && id !== listener)) }
+      : diffSubscriptions(current, hearable)
 
     const add: VoiceParticipant[] = []
     const remove: VoiceParticipant[] = []
@@ -59,11 +74,18 @@ export function buildDesiredSubscriptions(roomCode: string, hearMatrix: Map<stri
       }
     }
 
+    // Only remember a person as subscribed once their audio track is actually known. Otherwise
+    // the add is silently treated as done and never retried.
+    const applied = new Set<string>()
+    for (const identity of hearable) {
+      if ((participants.get(identity)?.trackSids.length ?? 0) > 0) applied.add(identity)
+    }
+
     updates.push({
       listener,
       add,
       remove,
-      desired: hearable,
+      desired: applied,
     })
   }
 
@@ -198,4 +220,27 @@ export async function applySubscriptionUpdate(roomCode: string, update: Subscrip
   const room = getRoomSubscriptions(roomCode)
 
   room.set(update.listener, new Set(update.desired))
+}
+
+const lastPrivateGroups = new Map<string, string>()
+
+/**
+ * True when the set of private-call groups in the room changed since the last check.
+ * The first check for a room only records the state.
+ */
+export function hasPrivacyChanged(roomCode: string, players: Player[]): boolean {
+  const groups = new Set<string>()
+  for (const player of players) {
+    if (player.groupId && player.groupPrivate) groups.add(player.groupId)
+  }
+
+  const signature = [...groups].sort().join('|')
+  const previous = lastPrivateGroups.get(roomCode)
+  lastPrivateGroups.set(roomCode, signature)
+
+  return previous !== undefined && previous !== signature
+}
+
+export function forgetPrivacyState(roomCode: string) {
+  lastPrivateGroups.delete(roomCode)
 }

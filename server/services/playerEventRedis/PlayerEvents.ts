@@ -3,6 +3,7 @@ export type PlayerEvent =
     | VoiceRoomSwitchEvent
     | PositionsUpdatedEvent
     | VoiceRejectedEvent
+    | VerifyAnsweredEvent
 
 export interface VoiceTokenReadyEvent {
   type: 'VOICE_TOKEN_READY'
@@ -59,6 +60,22 @@ export interface VoiceRejectedPayload {
   | 'TOKEN_FAILED'
   | 'UNKNOWN'
   | 'TIMEOUT'
+  | 'VERIFY_DENIED'
+  | 'VERIFY_PENDING'
+  | 'VERIFY_BLOCKED'
+  | 'VERIFY_RATE_LIMIT'
+  | 'VERIFY_TIMEOUT'
 
   reason: string
+}
+
+/** The player answered the in-game confirmation window (or !allow / !deny). */
+export interface VerifyAnsweredEvent {
+  type: 'VERIFY_ANSWERED'
+  gamertag: string
+  requestId: string
+  approved: boolean
+  mode: 'join' | 'held'
+  roomCode: string
+  socketId?: string
 }

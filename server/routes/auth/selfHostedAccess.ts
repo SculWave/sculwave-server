@@ -2,8 +2,8 @@ import type { IncomingMessage, ServerResponse } from 'http'
 import { SELF_HOSTED } from '../../config/mode'
 import { requireSession } from '../../auth/requireSession'
 
-const protectedPages = ['/dashboard', '/telemetry']
-const protectedApi = ['/api/dashboard', '/api/telemetry', '/api/debug', '/api/networks']
+const protectedPages = ['/dashboard']
+const protectedApi = ['/api/dashboard', '/api/debug', '/api/networks']
 
 export async function handleSelfHostedAccess(req: IncomingMessage, res: ServerResponse, pathname: string): Promise<boolean> {
   if (!SELF_HOSTED) return false
